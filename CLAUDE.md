@@ -1,12 +1,34 @@
 # CLAUDE.md
 
-@./ai-local/CLAUDE.md
-
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-AndBible is a powerful offline Bible study app for Android built with Kotlin, featuring a hybrid architecture with Vue.js for Bible text rendering and JSword library for Bible data handling.
+EMA BIBLE est une adaptation Android du projet libre AndBible, destinée à l’Église Ministère des Anges. Elle conserve l’architecture hybride Kotlin/Vue.js et les moteurs de lecture existants.
+
+## Directives prioritaires EMA BIBLE
+
+- Nom affiché : EMA BIBLE. Identifiant standard attendu : `com.ema.bible`.
+- Conserver les activités, menus, fenêtres, bases Room et moteurs de lecture natifs existants ; ne pas remplacer le projet par une simple WebView autonome.
+- Écran de démarrage noir, grand logo EMA original centré, sans déformation.
+- Retirer les marques commerciales AndBible de l’interface EMA lorsque approprié, sans supprimer les crédits, copyrights, notices légales ni la licence GPL-3.0-or-later.
+- Ne pas renommer massivement les packages internes historiques : distinguer applicationId et namespace.
+- Intégrer la Bible Louis Segond 1910 (MyBible) et le Livre des Confessions EMA (EPUB 2), accessibles hors connexion. Conserver les XML originaux.
+- Préserver intégralement les textes, accents, titres, ordre, références et numérotation des paragraphes des confessions, sauf introduction non numérotée. Vérifier la correspondance des versets et chapitres avec les sources.
+- Préserver les notes, favoris, signets, surlignages, paramètres, lecture vocale et espaces de travail ; tester les migrations et la persistance.
+- Ne pas introduire de dépendance réseau obligatoire pour lire les contenus embarqués.
+- Vérifier les droits de redistribution du logo et des confessions avant publication publique.
+- Ne jamais inventer un résultat de compilation, un APK ou un test réussi.
+
+## Finalisation et livraison
+
+Consulter README.md et .github/workflows/ema-apk.yml. Vérifier l’arborescence réelle avant de modifier les chemins hérités ci-dessous. Les sources complètes et la révision compatible de JSword doivent être confirmées avant compilation.
+
+Configuration attendue : Gradle Wrapper 9.1.0, JDK 17, Node.js 24, compileSdk/targetSdk 36, minSdk standard 23. Vérifier ces valeurs dans les fichiers Gradle.
+
+Commande cible : `./gradlew :app:assembleStandardGithubDebug`. Sous Windows : `gradlew.bat :app:assembleStandardGithubDebug`.
+
+GitHub Actions : workflow EMA Bible APK, artefact EMA-Bible-APK, chemin attendu `app/build/outputs/apk/standardGithub/debug/*.apk`. Vérifier les dépendances, la révision JSword, les journaux et l’existence effective de l’APK. Tester installation, démarrage, lecture des deux ouvrages en mode avion, recherche, navigation, thèmes et persistance. Une version debug n’est pas une version de production signée. Ne jamais publier de clés privées ou secrets.
 
 ## Architecture
 
@@ -55,7 +77,7 @@ npm run build-production # Production build
 
 **Android Gradle Build**
 ```bash
-# IMPORTANT: All Gradle commands require dangerouslyDisableSandbox: true (Gradle daemon does not work in sandbox)
+# Use the normal authorized build environment; report sandbox or dependency failures.
 ./gradlew assembleStandardGithubDebug     # Debug build
 ./gradlew assembleStandardGithubRelease   # Release build
 ./gradlew testStandardGoogleplayDebug     # Unit tests
@@ -135,7 +157,7 @@ Add KDoc/Javadoc-style documentation to new classes, functions, and methods when
 
 ## Translations / Localization
 
-**During development, only English strings are needed.** Do not add translations to other languages — for languages supported by Claude, translations are handled separately using AI translation tools (see the `update-translations` skill). Transifex is used only for review rounds, not as the primary translation method.
+**Le français est la langue prioritaire d’EMA BIBLE.** Maintenir les ressources anglaises de référence et les traductions françaises cohérentes. Préserver les autres langues existantes.
 
 However, **all user-facing strings must go through the translation system**:
 - **Android**: Add strings to `app/src/main/res/values/strings.xml`
@@ -145,7 +167,7 @@ Never hardcode user-visible text directly in code.
 
 ## Theme and Display Modes
 
-**Always consider all theme/display variants when making UI changes.** AndBible supports multiple visual modes that must all work correctly:
+**Always consider all theme/display variants when making UI changes.** EMA BIBLE inherits multiple visual modes that must all work correctly:
 
 - **Color themes**: Both **dark** and **light** themes must be supported. Test that colors, contrast, and readability work in both.
 - **Monochrome mode**: Designed for **black-and-white e-ink devices**. In this mode, virtually everything should be grayscale — no color hues. This applies especially to `MainBibleActivity` (Android side) and the BibleView-JS (Vue.js side). Avoid introducing colored elements that would look broken on e-ink.
@@ -292,7 +314,7 @@ echo $ANDROID_SDK_ROOT
 
 ## Notes
 
-- Current stable branch that where most development is also done currently: `current-stable`
-- Never cancel long-running Gradle builds - they can take 10-45 minutes on first run
+- Branche cible du dépôt EMA BIBLE : `main`. Vérifier la branche active avant toute modification.
+- Allow sufficient time for Gradle builds; report timeouts and actual failures.
 - Prefer Vue.js tests for rapid development feedback (5-6 seconds vs minutes for Android tests)
 - Always use the repository's standard testing tools (`npm run test:ci`, `./gradlew check`)
