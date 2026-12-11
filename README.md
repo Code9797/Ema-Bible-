@@ -1,67 +1,56 @@
-# Ema Bible 
+# QuandEX Mobile
 
-La Parole de Dieu au cœur de votre quotidien.
+Application Android native en Kotlin et Jetpack Compose pour surveiller QuandEX / GOLDEX EA PRO et transmettre des commandes à une passerelle MT5 sécurisée.
 
-EMA Bible est une application chrétienne de lecture, de méditation et d’édification spirituelle, conçue autour du Livre des Confessions de l’Église Ministère des Anges (EMA) et de la Sainte Bible Louis Segond 1910.
+Version actuelle : `1.50.1`, avec le logo officiel QuandEX intégré comme icône de l’application et dans le tableau de bord.
 
-Elle a pour vocation d’accompagner chaque croyant dans sa croissance spirituelle, le renouvellement de son intelligence, la connaissance des Saintes Écritures et la proclamation quotidienne de la Parole de Dieu.
+## Fonctions
 
-Grâce à une interface moderne, intuitive et personnalisable, EMA Bible vise à offrir une expérience de lecture agréable, immersive et accessible.
+- Tableau de bord noir et or actualisé automatiquement.
+- Statut, tendance, signal, spread, balance, equity, profit, win rate, risque et lot.
+- Alignement MN1, D1, H4, H1 et M15.
+- RSI, ADX, ATR, sessions, news, Order Blocks et Imbalances/FVG.
+- Ordres Market, Limit et Stop avec BUY/SELL, SL, TP, lot, grille et trailing.
+- Historique des signaux et gestion des positions.
+- Confirmation visuelle et signal sonore pour les commandes de trading.
+- Navigation téléphone par barre inférieure et navigation tablette par rail latéral.
+- Mode démonstration local activé par défaut.
+- API REST configurable pour la connexion à GOLDEX EA PRO.
 
-## Fonctionnalités prévues
+## Ouvrir et compiler
 
-- Livre des Confessions de l’Église Ministère des Anges.
-- Sainte Bible Louis Segond 1910.
-- Navigation par livres, chapitres et versets.
-- Recherche rapide dans les textes.
-- Lecture et méditation quotidiennes.
-- Surlignage des passages bibliques.
-- Signets, favoris et notes personnelles.
-- Personnalisation de la police et de la taille des caractères.
-- Mode clair et mode sombre.
-- Historique de lecture.
-- Consultation hors connexion.
-- Partage des versets et des confessions.
+1. Installez Android Studio Ladybug ou plus récent avec Android SDK 35 et JDK 17.
+2. Ouvrez le dossier `QuandEX-Android`.
+3. Laissez Android Studio synchroniser Gradle.
+4. Lancez l’application sur un appareil Android 8.0+ ou un émulateur.
+5. Pour générer un APK debug : `./gradlew assembleDebug`.
 
-## Notre vision
+APK attendu après compilation : `app/build/outputs/apk/debug/app-debug.apk`.
 
-Permettre à chaque croyant de garder la Parole de Dieu dans son cœur, de la méditer, de la confesser avec foi et de la mettre en pratique dans sa vie quotidienne.
+## Tester sans MT5
 
-EMA Bible — Lire, méditer, confesser et vivre la Parole de Dieu.
-
-« Que ce livre de la loi ne s'éloigne point de ta bouche ; médite-le jour et nuit. »
-
-Josué 1:8 — Louis Segond 1910
-
-## Configuration technique prévue
-
-- Application Android native : Kotlin, Java, XML et Gradle.
-- Identifiant : `com.ema.bible`.
-- SDK de compilation : 36 ; JDK : 17 ; Node.js : 24.
-- Écran de démarrage noir avec grand logo EMA centré.
-- Lecture multifenêtre, espaces de travail et lecture vocale prévus.
-
-## Compilation APK
-
-Après importation complète des sources et restauration des dépendances (dont JSword), lancer :
+Le mode démonstration interne ne nécessite aucun serveur. Pour tester le véritable client HTTP :
 
 ```bash
-./gradlew :app:assembleStandardGithubDebug
+node bridge/mock_server.js
 ```
 
-Sous Windows, utiliser `gradlew.bat` à la place de `./gradlew`.
+Dans une version debug exécutée sur l’émulateur Android, désactivez le mode démonstration et utilisez `http://10.0.2.2:8080`. En production, utilisez exclusivement une URL HTTPS.
 
-### GitHub Actions
+## Connexion à MT5
 
-Le workflow [EMA Bible APK](.github/workflows/ema-apk.yml) est configuré pour un lancement manuel depuis [Actions](https://github.com/Code9797/Ema-Bible-/actions). Après réussite, récupérer l’artefact `EMA-Bible-APK`.
+Une application Android ne peut pas appeler directement les fonctions de trading MQL5. Elle utilise donc une passerelle :
 
-## Licence et attribution
+`QuandEX Mobile → HTTPS → passerelle authentifiée → GOLDEX EA PRO / MT5`
 
-Le projet prévoit une distribution du code sous GNU GPL v3, conformément aux licences des composants d’origine. Les avis de copyright, attributions et textes de licence obligatoires doivent être conservés. Les droits du logo et du Livre des Confessions sont distincts de la licence du logiciel et doivent être vérifiés avant redistribution publique.
+Le contrat JSON complet est décrit dans [`docs/API.md`](docs/API.md). La passerelle de production doit confirmer chaque commande et appliquer les protections de risque côté MT5 avant toute exécution.
 
-## État du développement
+## Sécurité
 
-- README et workflow publiés.
-- Importation des sources Android complète : en attente.
-- Compilation et tests Android : non validés.
-- APK : non disponible à ce stade.
+- Aucune clé de courtier n’est incluse dans le projet.
+- Le jeton API est saisi par l’utilisateur et stocké dans les préférences privées de l’application.
+- Le mode réel est désactivé par défaut.
+- Les actions de fermeture demandent confirmation.
+- Les champs d’ordre sont validés dans l’application, mais le serveur doit les valider une seconde fois.
+
+Avant toute utilisation réelle, testez l’ensemble application–passerelle–EA dans le Strategy Tester et sur un compte démo.
