@@ -1,4 +1,4 @@
-# EMA BIBLE
+# Ema Bible 
 
 La Parole de Dieu au cœur de votre quotidien.
 
